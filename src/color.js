@@ -8,13 +8,14 @@ export var brighter = 1 / darker;
 var reI = "\\s*([+-]?\\d+)\\s*",
     reN = "\\s*([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)\\s*",
     reP = "\\s*([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)%\\s*",
+    reA = "\\s*([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)(%?)\\s*", // alpha: number or percentage
+    reC = "([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)(%?)", // channel: number or percentage
     reHex = /^#([0-9a-f]{3,8})$/,
-    reRgbInteger = new RegExp(`^rgb\\(${reI},${reI},${reI}\\)$`),
-    reRgbPercent = new RegExp(`^rgb\\(${reP},${reP},${reP}\\)$`),
-    reRgbaInteger = new RegExp(`^rgba\\(${reI},${reI},${reI},${reN}\\)$`),
-    reRgbaPercent = new RegExp(`^rgba\\(${reP},${reP},${reP},${reN}\\)$`),
-    reHslPercent = new RegExp(`^hsl\\(${reN},${reP},${reP}\\)$`),
-    reHslaPercent = new RegExp(`^hsla\\(${reN},${reP},${reP},${reN}\\)$`);
+    reRgbInteger = new RegExp(`^rgba?\\(${reI},${reI},${reI}(?:,${reA})?\\)$`),
+    reRgbPercent = new RegExp(`^rgba?\\(${reP},${reP},${reP}(?:,${reA})?\\)$`),
+    reRgbModern = new RegExp(`^rgba?\\(\\s*${reC}\\s+${reC}\\s+${reC}\\s*(?:/\\s*${reC}\\s*)?\\)$`),
+    reHslPercent = new RegExp(`^hsla?\\(${reN},${reP},${reP}(?:,${reA})?\\)$`),
+    reHslModern = new RegExp(`^hsla?\\(\\s*([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)\\s+([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)%\\s+([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)%\\s*(?:/\\s*${reC}\\s*)?\\)$`);
 
 var named = {
   aliceblue: 0xf0f8ff,
@@ -206,12 +207,11 @@ export default function color(format) {
       : l === 8 ? rgba(m >> 24 & 0xff, m >> 16 & 0xff, m >> 8 & 0xff, (m & 0xff) / 0xff) // #ff000000
       : l === 4 ? rgba((m >> 12 & 0xf) | (m >> 8 & 0xf0), (m >> 8 & 0xf) | (m >> 4 & 0xf0), (m >> 4 & 0xf) | (m & 0xf0), (((m & 0xf) << 4) | (m & 0xf)) / 0xff) // #f000
       : null) // invalid hex
-      : (m = reRgbInteger.exec(format)) ? new Rgb(m[1], m[2], m[3], 1) // rgb(255, 0, 0)
-      : (m = reRgbPercent.exec(format)) ? new Rgb(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, 1) // rgb(100%, 0%, 0%)
-      : (m = reRgbaInteger.exec(format)) ? rgba(m[1], m[2], m[3], m[4]) // rgba(255, 0, 0, 1)
-      : (m = reRgbaPercent.exec(format)) ? rgba(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, m[4]) // rgb(100%, 0%, 0%, 1)
-      : (m = reHslPercent.exec(format)) ? hsla(m[1], m[2] / 100, m[3] / 100, 1) // hsl(120, 50%, 50%)
-      : (m = reHslaPercent.exec(format)) ? hsla(m[1], m[2] / 100, m[3] / 100, m[4]) // hsla(120, 50%, 50%, 1)
+      : (m = reRgbInteger.exec(format)) ? rgba(m[1], m[2], m[3], alpha(m[4], m[5])) // rgb(255, 0, 0)
+      : (m = reRgbPercent.exec(format)) ? rgba(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, alpha(m[4], m[5])) // rgb(100%, 0%, 0%)
+      : (m = reRgbModern.exec(format)) ? rgba(channel(m[1], m[2]), channel(m[3], m[4]), channel(m[5], m[6]), alpha(m[7], m[8])) // rgb(255 0 0 / 1)
+      : (m = reHslPercent.exec(format)) ? hsla(m[1], m[2] / 100, m[3] / 100, alpha(m[4], m[5])) // hsl(120, 50%, 50%)
+      : (m = reHslModern.exec(format)) ? hsla(m[1], m[2] / 100, m[3] / 100, alpha(m[4], m[5])) // hsl(120 50% 50% / 1)
       : named.hasOwnProperty(format) ? rgbn(named[format]) // eslint-disable-line no-prototype-builtins
       : format === "transparent" ? new Rgb(NaN, NaN, NaN, 0)
       : null;
@@ -224,6 +224,14 @@ function rgbn(n) {
 function rgba(r, g, b, a) {
   if (a <= 0) r = g = b = NaN;
   return new Rgb(r, g, b, a);
+}
+
+function alpha(value, percent) {
+  return value == null ? 1 : percent ? value / 100 : +value;
+}
+
+function channel(value, percent) {
+  return percent ? value * 255 / 100 : +value;
 }
 
 export function rgbConvert(o) {

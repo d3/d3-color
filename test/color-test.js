@@ -60,6 +60,31 @@ it("color(format) parses HSLA format (e.g., \"hsla(60,100%,20%,0.4)\")", () => {
   assertHslEqual(color("hsla(60,100%,20%,0.4)"), 60, 1, 0.2, 0.4);
 });
 
+it("color(format) parses space-separated RGB format (e.g., \"rgb(12 34 56)\")", () => {
+  assertRgbApproxEqual(color("rgb(12 34 56)"), 12, 34, 56, 1);
+  assertRgbApproxEqual(color("rgb(12 34 56 / 0.4)"), 12, 34, 56, 0.4);
+  assertRgbApproxEqual(color("rgb(12% 34% 56% / 40%)"), 31, 87, 143, 0.4);
+  assertRgbApproxEqual(color("rgb(120.5 30 50)"), 121, 30, 50, 1);
+});
+
+it("color(format) parses space-separated HSL format (e.g., \"hsl(60 100% 20%)\")", () => {
+  assertHslEqual(color("hsl(60 100% 20%)"), 60, 1, 0.2, 1);
+  assertHslEqual(color("hsl(60 100% 20% / 0.4)"), 60, 1, 0.2, 0.4);
+  assertHslEqual(color("hsl(60 100% 20% / 40%)"), 60, 1, 0.2, 0.4);
+});
+
+it("color(format) parses percentage alpha in comma-separated format", () => {
+  assertRgbApproxEqual(color("rgba(12,34,56,40%)"), 12, 34, 56, 0.4);
+  assertHslEqual(color("hsla(60,100%,20%,40%)"), 60, 1, 0.2, 0.4);
+});
+
+it("color(format) does not parse mixed comma and space separators", () => {
+  assert.strictEqual(color("rgb(12,34 56)"), null);
+  assert.strictEqual(color("rgb(12 34,56)"), null);
+  assert.strictEqual(color("rgb(12 34 56 0.4)"), null);
+  assert.strictEqual(color("hsl(60,100% 20%)"), null);
+});
+
 it("color(format) ignores leading and trailing whitespace", () => {
   assertRgbApproxEqual(color(" aliceblue\t\n"), 240, 248, 255, 1);
   assertRgbApproxEqual(color(" #abc\t\n"), 170, 187, 204, 1);

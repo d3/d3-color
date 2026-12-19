@@ -17,7 +17,7 @@ function cubehelixConvert(o) {
   var r = o.r / 255,
       g = o.g / 255,
       b = o.b / 255,
-      l = (BC_DA * b + ED * r - EB * g) / (BC_DA + ED - EB),
+      l = r === g && g === b ? r : (BC_DA * b + ED * r - EB * g) / (BC_DA + ED - EB),
       bl = b - l,
       k = (E * (g - l) - C * bl) / D,
       s = Math.sqrt(k * k + bl * bl) / (E * l * (1 - l)), // NaN if l=0 or l=1

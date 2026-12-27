@@ -102,6 +102,12 @@ it("hsl(h, s, l).clamp() clamps channel values", () => {
   assert.strictEqual(hsl(-420, -0.1, -0.2, 2).clamp().opacity, 1);
 });
 
+it("hsl.clamp() wraps a hue that rounds up to 360 degrees", () => {
+  const c = hsl(-1e-14, 1, 0.5);
+  assert.strictEqual(c.clamp().h, 0);
+  assert.strictEqual(c.formatHsl(), "hsl(0, 100%, 50%)");
+});
+
 it("hsl(h, s, l, opacity) does not clamp opacity to [0,1]", () => {
   assertHslEqual(hsl(120, 0.1, 0.5, -0.2), 120, 0.1, 0.5, -0.2);
   assertHslEqual(hsl(120, 0.9, 0.5, 1.2), 120, 0.9, 0.5, 1.2);

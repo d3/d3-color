@@ -380,7 +380,7 @@ define(Hsl, hsl, extend(Color, {
 
 function clamph(value) {
   value = (value || 0) % 360;
-  return value < 0 ? value + 360 : value;
+  return value < 0 ? (value + 360) % 360 : value;
 }
 
 function clampt(value) {

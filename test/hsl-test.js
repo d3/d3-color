@@ -311,3 +311,11 @@ it("clamping and formatting preserve gray when the hue is undefined", () => {
   assert.strictEqual(hsl(gray.formatHsl()).formatRgb(), gray.formatRgb());
   assert.strictEqual(hsl(0, 1, 0.5).clamp().formatHex(), "#ff0000");
 });
+
+it("a non-finite hue formats as the same gray as RGB conversion", () => {
+  for (const hue of [Infinity, -Infinity]) {
+    const gray = hsl(hue, 1, 0.5);
+    assert.strictEqual(gray.formatHsl(), "hsl(0, 0%, 50%)");
+    assertHslEqual(gray.clamp(), 0, 0, 0.5, 1);
+  }
+});

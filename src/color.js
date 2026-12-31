@@ -379,13 +379,13 @@ define(Hsl, hsl, extend(Color, {
 }));
 
 function clamph(value) {
-  value = (value || 0) % 360;
+  value = value % 360 || 0;
   return value < 0 ? value + 360 : value;
 }
 
 // As in Hsl.rgb, a missing hue denotes an achromatic color.
 function clamps(h, s) {
-  return isNaN(h) ? 0 : clampt(s);
+  return isFinite(h) ? clampt(s) : 0;
 }
 
 function clampt(value) {

@@ -303,3 +303,11 @@ it("hsl.copy(…) returns a new hsl with the specified channel values", () => {
   assert.strictEqual(c.copy({h: 20}).formatHsl(), "hsla(20, 30%, 50%, 0.4)");
   assert.strictEqual(c.copy({h: 20, s: 0.4}).formatHsl(), "hsla(20, 40%, 50%, 0.4)");
 });
+
+it("clamping and formatting preserve gray when the hue is undefined", () => {
+  const gray = hsl("gray").copy({s: 1, l: 0.5, opacity: 0.75});
+  assert.strictEqual(gray.formatRgb(), "rgba(128, 128, 128, 0.75)");
+  assert.strictEqual(gray.clamp().formatRgb(), gray.formatRgb());
+  assert.strictEqual(hsl(gray.formatHsl()).formatRgb(), gray.formatRgb());
+  assert.strictEqual(hsl(0, 1, 0.5).clamp().formatHex(), "#ff0000");
+});

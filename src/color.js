@@ -365,7 +365,7 @@ define(Hsl, hsl, extend(Color, {
     );
   },
   clamp() {
-    return new Hsl(clamph(this.h), clampt(this.s), clampt(this.l), clampa(this.opacity));
+    return new Hsl(clamph(this.h), clamps(this.h, this.s), clampt(this.l), clampa(this.opacity));
   },
   displayable() {
     return (0 <= this.s && this.s <= 1 || isNaN(this.s))
@@ -374,13 +374,18 @@ define(Hsl, hsl, extend(Color, {
   },
   formatHsl() {
     const a = clampa(this.opacity);
-    return `${a === 1 ? "hsl(" : "hsla("}${clamph(this.h)}, ${clampt(this.s) * 100}%, ${clampt(this.l) * 100}%${a === 1 ? ")" : `, ${a})`}`;
+    return `${a === 1 ? "hsl(" : "hsla("}${clamph(this.h)}, ${clamps(this.h, this.s) * 100}%, ${clampt(this.l) * 100}%${a === 1 ? ")" : `, ${a})`}`;
   }
 }));
 
 function clamph(value) {
   value = (value || 0) % 360;
   return value < 0 ? value + 360 : value;
+}
+
+// As in Hsl.rgb, a missing hue denotes an achromatic color.
+function clamps(h, s) {
+  return isNaN(h) ? 0 : clampt(s);
 }
 
 function clampt(value) {

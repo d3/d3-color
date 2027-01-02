@@ -1,5 +1,5 @@
 import define, {extend} from "./define.js";
-import {Color, rgbConvert, Rgb} from "./color.js";
+import {Color, rgbConvert, Rgb, darker, brighter} from "./color.js";
 import {degrees, radians} from "./math.js";
 
 // https://observablehq.com/@mbostock/lab-and-rgb
@@ -72,6 +72,35 @@ function xyz2lab(t) {
 function lab2xyz(t) {
   return t > t1 ? t * t * t : t2 * (t - t0);
 }
+
+// Linear-light sRGB channels are in [0, 1], unlike the encoded [0, 255] RGB channels.
+export function lrgb(r, g, b, opacity) {
+  if (arguments.length !== 1) return new Lrgb(r, g, b, opacity == null ? 1 : opacity);
+  if (r instanceof Lrgb) return new Lrgb(r.r, r.g, r.b, r.opacity);
+  if (!(r instanceof Rgb)) r = rgbConvert(r);
+  return new Lrgb(rgb2lrgb(r.r), rgb2lrgb(r.g), rgb2lrgb(r.b), r.opacity);
+}
+
+function Lrgb(r, g, b, opacity) {
+  this.r = +r;
+  this.g = +g;
+  this.b = +b;
+  this.opacity = +opacity;
+}
+
+define(Lrgb, lrgb, extend(Color, {
+  brighter(k) {
+    k = k == null ? brighter : Math.pow(brighter, k);
+    return new Lrgb(this.r * k, this.g * k, this.b * k, this.opacity);
+  },
+  darker(k) {
+    k = k == null ? darker : Math.pow(darker, k);
+    return new Lrgb(this.r * k, this.g * k, this.b * k, this.opacity);
+  },
+  rgb() {
+    return new Rgb(lrgb2rgb(this.r), lrgb2rgb(this.g), lrgb2rgb(this.b), this.opacity);
+  }
+}));
 
 function lrgb2rgb(x) {
   return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055);
